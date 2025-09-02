@@ -1,100 +1,82 @@
-<h1>🚀 Разработка Системы Управления Банковскими Картами</h1>
+# Система управления банковскими картами
 
-<h2>📁 Стартовая структура</h2>
-  <p>
-    Проектная структура с директориями и описательными файлами (<code>README Controller.md</code>, <code>README Service.md</code> и т.д.) уже подготовлена.<br />
-    Все реализации нужно добавлять <strong>в соответствующие директории</strong>.
-  </p>
-  <p>
-    После завершения разработки <strong>временные README-файлы нужно удалить</strong>, чтобы они не попадали в итоговую сборку.
-  </p>
-  
-<h2>📝 Описание задачи</h2>
-  <p>Разработать backend-приложение на Java (Spring Boot) для управления банковскими картами:</p>
-  <ul>
-    <li>Создание и управление картами</li>
-    <li>Просмотр карт</li>
-    <li>Переводы между своими картами</li>
-  </ul>
+REST API для управления пользователями и банковскими картами.
 
-<h2>💳 Атрибуты карты</h2>
-  <ul>
-    <li>Номер карты (зашифрован, отображается маской: <code>**** **** **** 1234</code>)</li>
-    <li>Владелец</li>
-    <li>Срок действия</li>
-    <li>Статус: Активна, Заблокирована, Истек срок</li>
-    <li>Баланс</li>
-  </ul>
+---
 
-<h2>🧾 Требования</h2>
+## Запуск
 
-<h3>✅ Аутентификация и авторизация</h3>
-  <ul>
-    <li>Spring Security + JWT</li>
-    <li>Роли: <code>ADMIN</code> и <code>USER</code></li>
-  </ul>
+1. Склонировать проект:
+   git clone https://github.com/vladimir-arsenov/CreditCardManagmentSystem.git
+   cd CreditCardManagementSystem
 
-<h3>✅ Возможности</h3>
-<strong>Администратор:</strong>
-  <ul>
-    <li>Создаёт, блокирует, активирует, удаляет карты</li>
-    <li>Управляет пользователями</li>
-    <li>Видит все карты</li>
-  </ul>
+2. Создать файл `.env` в корне проекта:
+   POSTGRES_DB=bankdb
+   POSTGRES_USER=bankuser
+   POSTGRES_PASSWORD=bankpass
+   POSTGRES_PORT=5432
+   EVENT_SERVICE_PORT=8080
 
-<strong>Пользователь:</strong>
-  <ul>
-    <li>Просматривает свои карты (поиск + пагинация)</li>
-    <li>Запрашивает блокировку карты</li>
-    <li>Делает переводы между своими картами</li>
-    <li>Смотрит баланс</li>
-  </ul>
+3. Запуск в Docker:
+   docker compose up --build
 
-<h3>✅ API</h3>
-  <ul>
-    <li>CRUD для карт</li>
-    <li>Переводы между своими картами</li>
-    <li>Фильтрация и постраничная выдача</li>
-    <li>Валидация и сообщения об ошибках</li>
-  </ul>
+   Будут подняты два контейнера:
+    - postgres — PostgreSQL 15 с volume `bank_data`
+    - app — Spring Boot сервис (собирается из Dockerfile)
 
-<h3>✅ Безопасность</h3>
-  <ul>
-    <li>Шифрование данных</li>
-    <li>Ролевой доступ</li>
-    <li>Маскирование номеров карт</li>
-  </ul>
+4. Проверка:
+   API: http://localhost:8080/api/v1  
+   Swagger UI: http://localhost:8080/swagger-ui.html  
+   OpenAPI JSON: http://localhost:8080/v3/api-docs
+5. Остановить контейнеры:  
+   docker compose down  
+   Удалить данные Postgres:  
+   docker volume rm bank_data
 
-<h3>✅ Работа с БД</h3>
-  <ul>
-    <li>PostgreSQL или MySQL</li>
-    <li>Миграции через Liquibase (<code>src/main/resources/db/migration</code>)</li>
-  </ul>
+---
 
-<h3>✅ Документация</h3>
-  <ul>
-    <li>Swagger UI / OpenAPI — <code>docs/openapi.yaml</code></li>
-    <li><code>README.md</code> с инструкцией запуска</li>
-  </ul>
+## Доступ
 
-<h3>✅ Развёртывание и тестирование</h3>
-  <ul>
-    <li>Docker Compose для dev-среды</li>
-    <li>Liquibase миграции</li>
-    <li>Юнит-тесты ключевой бизнес-логики</li>
-  </ul>
+Пользователь ADMIN (создаётся миграциями Liquibase):
+- phone: 1010
+- password: password
 
-<h2>📊 Оценка</h2>
-  <ul>
-    <li>Соответствие требованиям</li>
-    <li>Чистота архитектуры и кода</li>
-    <li>Безопасность</li>
-    <li>Обработка ошибок</li>
-    <li>Покрытие тестами</li>
-    <li>ООП и уровни абстракции</li>
-  </ul>
+Пользователь USER:
+Создаётся через API `POST /api/v1/users` (только админ).
 
-<h2>💡 Технологии</h2>
-  <p>
-    Java 17+, Spring Boot, Spring Security, Spring Data JPA, PostgreSQL/MySQL, Liquibase, Docker, JWT, Swagger (OpenAPI)
-  </p>
+---
+
+## Тесты
+
+Unit-тесты:
+./mvnw test
+
+---
+
+## Возможности
+
+ADMIN:
+- CRUD для пользователей
+- Создание / блокировка / активация / удаление карт
+- Просмотр всех карт
+
+USER:
+- Просмотр своих карт (с пагинацией)
+- Запрос блокировки карты
+- Переводы между картами
+- Просмотр баланса
+
+---
+
+## Технологии
+- Java 17
+- Spring Boot 3
+- Spring Security + JWT
+- Spring Data JPA
+- PostgreSQL 15
+- Liquibase
+- Docker / Docker Compose
+- Swagger (springdoc-openapi)
+- JUnit 5, Mockito, Testcontainers
+
+---

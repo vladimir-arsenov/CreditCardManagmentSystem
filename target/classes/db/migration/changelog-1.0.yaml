@@ -1,0 +1,187 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1756503514609-1
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_cards
+                  name: id
+                  type: BIGSERIAL
+              - column:
+                  constraints:
+                    nullable: false
+                    unique: true
+                  name: card_number
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: owner_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: status
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: expiration_date
+                  type: DATE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: balance
+                  type: DECIMAL(19,2)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+            tableName: cards
+  - changeSet:
+      id: 1756503514609-2
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_transactions
+                  name: id
+                  type: BIGSERIAL
+              - column:
+                  constraints:
+                    nullable: false
+                  name: from_card_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: to_card_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: amount
+                  type: DECIMAL(19,2)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: timestamp
+                  type: TIMESTAMP
+              - column:
+                  name: description
+                  type: TEXT
+            tableName: transactions
+  - changeSet:
+      id: 1756503514609-3
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_users
+                  name: id
+                  type: BIGSERIAL
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: phone
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: password
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: role
+                  type: TEXT
+            tableName: users
+  - changeSet:
+      id: 1756503514609-4
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: card_number
+            constraintName: uc_cards_cardnumber
+            tableName: cards
+  - changeSet:
+      id: 1756503514609-5
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: phone
+            constraintName: uc_users_phone
+            tableName: users
+  - changeSet:
+      id: 1756503514609-6
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: owner_id
+            baseTableName: cards
+            constraintName: FK_CARDS_ON_OWNER
+            referencedColumnNames: id
+            referencedTableName: users
+  - changeSet:
+      id: 1756503514609-7
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: from_card_id
+            baseTableName: transactions
+            constraintName: FK_TRANSACTIONS_ON_FROM_CARD
+            referencedColumnNames: id
+            referencedTableName: cards
+  - changeSet:
+      id: 1756503514609-8
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: to_card_id
+            baseTableName: transactions
+            constraintName: FK_TRANSACTIONS_ON_TO_CARD
+            referencedColumnNames: id
+            referencedTableName: cards
+
+  - changeSet:
+      id: 1756503514609-9
+      author: vladimir-arsenov
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - insert:
+            columns:
+              - column:
+                  name: name
+                  value: admin
+              - column:
+                  name: phone
+                  value: 1010
+              - column:
+                  name: password
+                  value: $2a$10$zz1xK2jx6OhET.tP24FUXukV8IRGRwuf.WqlWMZnYK5/f3OUO9vGG
+              - column:
+                  name: role
+                  value: ADMIN
+            tableName: users

@@ -1,8 +1,35 @@
-#
-# application.yml — главный конфигурационный файл Spring Boot.
+server:
+  port: ${EVENT_SERVICE_PORT}
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/migration/changelog-master.yaml
 
-Что нужно сделать:
-  - Указать настройки подключения к базе данных.
-  - Указать порт приложения.
-  - Настроить параметры безопасности и JWT.
-  - Включить Swagger UI.
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+application:
+  security:
+    jwt:
+      secret-key: ${SECURITY_SECRET_KEY}
+      ttl: 600000
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    com.example.bankcards: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
